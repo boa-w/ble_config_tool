@@ -1,21 +1,33 @@
 import { DownloadOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
-import { Button, Dropdown, Space } from 'antd';
+import { Button, Dropdown, Segmented, Space } from 'antd';
+
+export type AppPage = 'devices' | 'protocol';
 
 interface MenuBarProps {
+  activePage: AppPage;
   scanning: boolean;
   busy: boolean;
+  onPageChange: (page: AppPage) => void;
   onScan: () => void;
   onExportLogs: (format: 'txt' | 'json') => void;
 }
 
-export function MenuBar({ scanning, busy, onScan, onExportLogs }: MenuBarProps) {
+export function MenuBar({ activePage, scanning, busy, onPageChange, onScan, onExportLogs }: MenuBarProps) {
   return (
     <div className="menu-bar">
       <div>
         <h1>BLE Config Tool</h1>
         <span>跨平台桌面蓝牙调试工具</span>
       </div>
-      <Space>
+      <Space wrap>
+        <Segmented
+          value={activePage}
+          options={[
+            { label: '设备调试', value: 'devices' },
+            { label: '协议调试台', value: 'protocol' },
+          ]}
+          onChange={(value) => onPageChange(value as AppPage)}
+        />
         <Button icon={<ReloadOutlined />} onClick={onScan} disabled={scanning || busy}>
           刷新
         </Button>

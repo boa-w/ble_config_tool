@@ -51,6 +51,35 @@ body {
   height: calc(100vh - 116px);
 }
 
+.protocol-page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 18px;
+  height: calc(100vh - 116px);
+}
+
+.protocol-page-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 18px;
+  min-height: 0;
+}
+
+.protocol-toolbar-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.protocol-toolbar h3 {
+  margin: 0 0 4px;
+}
+
+.profile-select {
+  min-width: 320px;
+}
+
 .right-column {
   display: grid;
   grid-template-rows: minmax(360px, 1fr) minmax(240px, 0.7fr);
@@ -186,6 +215,8 @@ body {
 
 @media (max-width: 1120px) {
   .workspace,
+  .protocol-page,
+  .protocol-page-grid,
   .middle-grid,
   .bottom-grid,
   .right-column {
@@ -194,9 +225,14 @@ body {
     height: auto;
   }
 
-  .menu-bar {
+  .menu-bar,
+  .protocol-toolbar-content {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .profile-select {
+    min-width: min(320px, 100%);
   }
 
   .panel {

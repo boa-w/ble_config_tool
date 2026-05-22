@@ -1,27 +1,30 @@
 import { PlayCircleOutlined, SendOutlined } from '@ant-design/icons';
 import { Button, Card, Collapse, Empty, Form, Input, InputNumber, Select, Space, Tag, Typography, message } from 'antd';
 import { useMemo, useState } from 'react';
-import { d70tProV2Profile } from '../profiles/d70tProV2';
 import type { BLECharacteristic, BLEDevice, BleWriteMode, PayloadEncoding } from '../types/ble';
-import type { ProfileOperation, ProfileParam } from '../types/profile';
+import type { BleProtocolProfile, ProfileOperation, ProfileParam } from '../types/profile';
 import { buildOperationPayload, findCharacteristicUuid, getDefaultParams, runScenario } from '../utils/profileRunner';
 
 interface ProtocolWorkbenchProps {
   device?: BLEDevice;
+  profile?: BleProtocolProfile;
   onWrite: (deviceId: string, characteristic: BLECharacteristic, value: string, encoding: PayloadEncoding, mode: BleWriteMode) => Promise<void>;
   onSubscribe: (deviceId: string, characteristic: BLECharacteristic) => Promise<void>;
 }
 
-export function ProtocolWorkbench({ device, onWrite, onSubscribe }: ProtocolWorkbenchProps) {
-  const profile = d70tProV2Profile;
+export function ProtocolWorkbench({ device, profile, onWrite, onSubscribe }: ProtocolWorkbenchProps) {
   const [runningOperationId, setRunningOperationId] = useState<string>();
   const [runningScenarioId, setRunningScenarioId] = useState<string>();
   const operationDefaults = useMemo(
-    () => Object.fromEntries(profile.operations.map((operation) => [operation.id, getDefaultParams(operation)])),
-    [profile.operations],
+    () => Object.fromEntries((profile?.operations ?? []).map((operation) => [operation.id, getDefaultParams(operation)])),
+    [profile],
   );
 
   const executeOperation = async (operation: ProfileOperation, params: Record<string, string | number>) => {
+    if (!profile) {
+      message.warning('请先选择或导入协议配置');
+      return;
+    }
     if (!device?.connected) {
       message.warning('请先连接 BLE 设备');
       return;
@@ -45,6 +48,10 @@ export function ProtocolWorkbench({ device, onWrite, onSubscribe }: ProtocolWork
   };
 
   const subscribeProfileNotifications = async () => {
+    if (!profile) {
+      message.warning('请先选择或导入协议配置');
+      return;
+    }
     if (!device?.connected) {
       message.warning('请先连接 BLE 设备');
       return;
@@ -65,14 +72,16 @@ export function ProtocolWorkbench({ device, onWrite, onSubscribe }: ProtocolWork
       <div className="panel-header">
         <div>
           <h2>协议调试台</h2>
-          <Typography.Text type="secondary">{profile.name} / {profile.version}</Typography.Text>
+          <Typography.Text type="secondary">{profile ? `${profile.name} / ${profile.version}` : '未选择 Profile'}</Typography.Text>
         </div>
         <Space>
           <Tag color="purple">Profile</Tag>
           <Button onClick={subscribeProfileNotifications}>订阅 Profile 通知</Button>
         </Space>
       </div>
-      {!device ? (
+      {!profile ? (
+        <Empty description="请选择或导入协议配置后构建调试台" />
+      ) : !device ? (
         <Empty description="请选择并连接设备后调用协议操作" />
       ) : (
         <Space direction="vertical" className="protocol-stack">

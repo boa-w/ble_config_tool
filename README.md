@@ -162,7 +162,9 @@ interface BLECharacteristic {
 
 ## 配置化协议 Profile
 
-协议 Profile 使用 TypeScript 对象描述设备匹配规则、GATT 服务/特征、操作命令和调试场景。当前内置 `src/profiles/d70tProV2.ts`，从 D70T MCU 工程抽取：
+协议调试台是独立页面，可从 Profile 配置动态构建设备协议、操作表单和调试场景。用户可通过页面右上角导入/导出 JSON 配置文件，导入时会校验 UUID、特征引用、操作引用、参数类型和场景步骤。
+
+协议 Profile 使用 JSON/TypeScript 对象描述设备匹配规则、GATT 服务/特征、操作命令和调试场景。当前内置 `src/profiles/d70tProV2.ts`，从 D70T MCU 工程抽取：
 
 - 服务 UUID：`0000fee7-0000-1000-8000-00805f9b34fb`
 - 写/通知特征：`0000fec1-0000-1000-8000-00805f9b34fb`
@@ -170,7 +172,45 @@ interface BLECharacteristic {
 - 应用层帧：源码中存在 `0xEA` 起始、`0xFE` 结束、CRC16-CCITT-FALSE 和 AES128 可选加密的统一协议封装
 - 示例操作：FEC1 原始写入、远程升级准备命令 `0x1901/0x01`、B2C CAN 帧透传、售后模式 `0x2002` 模板
 
-后续新增设备时，可复制 `d70tProV2.ts` 并替换 UUID、操作模板、参数定义和场景步骤。
+后续新增设备时，可从协议调试台导出当前 Profile，编辑 JSON 后重新导入；也可以复制 `d70tProV2.ts` 作为内置模板。
+
+最小 Profile JSON 示例：
+
+```json
+{
+  "id": "example-device",
+  "name": "Example Device",
+  "version": "1.0",
+  "services": [
+    {
+      "id": "main",
+      "name": "Main Service",
+      "uuid": "0000fee7-0000-1000-8000-00805f9b34fb",
+      "characteristics": [
+        {
+          "id": "writeNotify",
+          "name": "Write / Notify",
+          "uuid": "0000fec1-0000-1000-8000-00805f9b34fb",
+          "properties": ["writeWithoutResponse", "notify"],
+          "role": "writeNotify"
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "rawWrite",
+      "name": "原始写入",
+      "characteristic": "writeNotify",
+      "mode": "withoutResponse",
+      "encoding": "hex",
+      "frame": { "kind": "template", "value": "${payload:hex}" },
+      "params": [{ "name": "payload", "label": "Hex 数据", "type": "hex", "default": "00" }]
+    }
+  ],
+  "scenarios": []
+}
+```
 
 ## 版本管理
 
