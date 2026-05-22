@@ -1,0 +1,169 @@
+# BLE Config Tool
+
+BLE Config Tool 是一款基于 Tauri + React + TypeScript + Rust 的跨平台桌面 BLE 调试工具，面向 Windows、macOS、Linux 桌面环境。
+
+## 核心能力
+
+- 扫描附近 BLE 设备并展示名称、地址、RSSI、连接状态
+- 连接/断开 BLE 外设
+- 浏览 GATT 服务与特征
+- 读取特征值，结果以 Hex 展示
+- 写入特征值，支持 Hex / ASCII 输入
+- 订阅/取消订阅通知或 Indicate 特征
+- 实时展示通知数据的 Hex 与 ASCII 内容
+- 记录 BLE 操作日志并导出 TXT / JSON
+
+## 技术栈
+
+| 层 | 技术 | 用途 |
+| --- | --- | --- |
+| 桌面框架 | Tauri v2 | 桌面容器、IPC、事件 |
+| 前端 | React + TypeScript + Vite | UI 构建与组件管理 |
+| UI | Ant Design | 列表、表格、按钮、表单 |
+| BLE 后端 | Rust + btleplug | 扫描、连接、GATT 操作、通知订阅 |
+| 状态管理 | React Hook | 设备、服务、通知和日志状态 |
+| 数据传输 | JSON | Tauri IPC 参数和返回值 |
+
+## 项目结构
+
+```text
+ble_config_tool/
+├─ src-tauri/                 # Rust / Tauri 后端
+│  ├─ src/
+│  │  ├─ ble_manager.rs       # BLE 扫描、连接、GATT、通知
+│  │  ├─ lib.rs               # Tauri 命令注册
+│  │  ├─ logger.rs            # 内存操作日志
+│  │  ├─ main.rs              # 桌面入口
+│  │  ├─ models.rs            # IPC 数据结构
+│  │  └─ utils.rs             # Hex / ASCII 工具
+│  ├─ capabilities/default.json
+│  ├─ Cargo.toml
+│  └─ tauri.conf.json
+├─ src/                       # React / TypeScript 前端
+│  ├─ components/
+│  │  ├─ CharacteristicReadWrite.tsx
+│  │  ├─ DeviceDetail.tsx
+│  │  ├─ DeviceList.tsx
+│  │  ├─ LogPanel.tsx
+│  │  ├─ MenuBar.tsx
+│  │  └─ NotificationPanel.tsx
+│  ├─ hooks/useBLE.ts
+│  ├─ types/ble.ts
+│  ├─ App.tsx
+│  ├─ main.tsx
+│  └─ styles.css
+├─ docs/
+├─ package.json
+├─ tsconfig.json
+└─ vite.config.ts
+```
+
+## 环境要求
+
+- Node.js 20+
+- npm 10+
+- Rust 1.80+
+- Tauri v2 所需系统依赖
+- 本机蓝牙适配器
+
+### 平台注意事项
+
+- Windows：需要系统蓝牙服务可用，部分设备可能需要先在系统设置中允许蓝牙访问。
+- macOS：打包应用需要蓝牙权限描述，并在首次访问时授权蓝牙权限。
+- Linux：通常依赖 BlueZ 和 D-Bus，当前用户需要具备访问蓝牙设备的权限。
+
+## 开发命令
+
+```bash
+npm install
+npm run tauri:dev
+```
+
+仅启动前端：
+
+```bash
+npm run dev
+```
+
+构建前端：
+
+```bash
+npm run build
+```
+
+检查 Rust 后端：
+
+```bash
+cd src-tauri
+cargo check
+```
+
+打包桌面应用：
+
+```bash
+npm run tauri:build
+```
+
+## IPC 命令
+
+| 命令 | 参数 | 返回 |
+| --- | --- | --- |
+| `ble_scan` | `{ timeoutMs?: number }` | `BLEDevice[]` |
+| `ble_connect` | `{ deviceId: string }` | `BLEService[]` |
+| `ble_disconnect` | `{ deviceId: string }` | `void` |
+| `ble_get_services` | `{ deviceId: string }` | `BLEService[]` |
+| `ble_read` | `{ deviceId, characteristicUuid }` | Hex 字符串 |
+| `ble_write` | `{ deviceId, characteristicUuid, value, encoding, mode }` | `void` |
+| `ble_subscribe` | `{ deviceId, characteristicUuid }` | `void` |
+| `ble_unsubscribe` | `{ deviceId, characteristicUuid }` | `void` |
+| `log_entries` | 无 | `LogEntry[]` |
+| `export_logs` | `{ format: "txt" | "json" }` | 文件内容字符串 |
+
+## 事件
+
+| 事件 | Payload |
+| --- | --- |
+| `notification_received` | `{ deviceId, characteristicUuid, valueHex, valueAscii, timestamp }` |
+
+## 数据格式
+
+```ts
+interface BLEDevice {
+  id: string;
+  address: string;
+  name: string;
+  rssi?: number | null;
+  connected: boolean;
+}
+
+interface BLECharacteristic {
+  uuid: string;
+  serviceUuid: string;
+  properties: string[];
+  value?: string | null;
+}
+```
+
+## 使用流程
+
+1. 启动应用。
+2. 点击“扫描 BLE 设备”。
+3. 在设备列表中选择目标设备并点击“连接”。
+4. 在 GATT 面板展开服务，查看特征属性。
+5. 对支持 `read` 的特征执行读取。
+6. 对支持 `write` / `writeWithoutResponse` 的特征写入 Hex 或 ASCII 数据。
+7. 对支持 `notify` / `indicate` 的特征订阅实时数据。
+8. 在日志面板查看操作记录，按需导出 TXT / JSON。
+
+## 版本管理
+
+项目使用 Git 管理源代码。建议提交规范：
+
+- `feat: add ble scan command`
+- `fix: handle missing bluetooth adapter`
+- `docs: update setup guide`
+- `chore: update dependencies`
+
+## 参考来源
+
+本项目后端 BLE 设计参考了 `../ble_config_tool_reference/btleplug` 中的扫描、服务发现、通知订阅示例，以及 `../ble_config_tool_reference/tauri-plugin-blec` 的 Tauri BLE 插件组织思路。
