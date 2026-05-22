@@ -132,6 +132,10 @@ body {
   font-size: 17px;
 }
 
+.device-search {
+  margin-bottom: 12px;
+}
+
 .device-item {
   margin-bottom: 10px;
   padding: 12px !important;

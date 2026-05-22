@@ -2,9 +2,8 @@ import { open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import { message } from 'antd';
 import { useMemo, useState } from 'react';
-import { d70tProV2Profile } from '../profiles/d70tProV2';
 import type { BleProtocolProfile } from '../types/profile';
-import { parseProtocolProfileConfig, serializeProtocolProfile, validateProtocolProfile } from '../utils/profileConfig';
+import { parseProtocolProfileConfig, serializeProtocolProfile } from '../utils/profileConfig';
 
 export interface ProfileEntry {
   entryId: string;
@@ -14,17 +13,9 @@ export interface ProfileEntry {
   profile: BleProtocolProfile;
 }
 
-const builtInProfiles: ProfileEntry[] = [
-  {
-    entryId: `builtIn:${d70tProV2Profile.id}`,
-    source: 'builtIn',
-    profile: validateProtocolProfile(d70tProV2Profile),
-  },
-];
-
 export function useProtocolProfiles() {
-  const [profiles, setProfiles] = useState<ProfileEntry[]>(builtInProfiles);
-  const [selectedProfileEntryId, setSelectedProfileEntryId] = useState(builtInProfiles[0]?.entryId);
+  const [profiles, setProfiles] = useState<ProfileEntry[]>([]);
+  const [selectedProfileEntryId, setSelectedProfileEntryId] = useState<string>();
 
   const selectedProfileEntry = useMemo(
     () => profiles.find((entry) => entry.entryId === selectedProfileEntryId) ?? profiles[0],

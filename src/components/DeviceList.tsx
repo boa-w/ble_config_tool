@@ -1,5 +1,6 @@
-import { ApiOutlined, LinkOutlined, DisconnectOutlined } from '@ant-design/icons';
-import { Button, Empty, List, Space, Tag, Typography } from 'antd';
+import { useMemo, useState } from 'react';
+import { ApiOutlined, LinkOutlined, DisconnectOutlined, SearchOutlined } from '@ant-design/icons';
+import { Button, Empty, Input, List, Space, Tag, Typography } from 'antd';
 import type { BLEDevice } from '../types/ble';
 
 interface DeviceListProps {
@@ -12,17 +13,42 @@ interface DeviceListProps {
 }
 
 export function DeviceList({ devices, selectedDeviceId, busy, onSelect, onConnect, onDisconnect }: DeviceListProps) {
+  const [searchText, setSearchText] = useState('');
+  const filteredDevices = useMemo(() => {
+    const keyword = searchText.trim().toLowerCase();
+    if (!keyword) {
+      return devices;
+    }
+    return devices.filter((device) => [
+      device.name,
+      device.address,
+      device.id,
+      String(device.rssi ?? ''),
+      device.connected ? 'connected 已连接' : 'disconnected 未连接',
+    ].some((value) => value.toLowerCase().includes(keyword)));
+  }, [devices, searchText]);
+
   return (
     <section className="panel device-list-panel">
       <div className="panel-header">
         <h2>设备列表</h2>
-        <Tag color="blue">{devices.length} 个设备</Tag>
+        <Tag color="blue">{filteredDevices.length} / {devices.length} 个设备</Tag>
       </div>
+      <Input
+        allowClear
+        className="device-search"
+        prefix={<SearchOutlined />}
+        placeholder="搜索名称、地址、ID、RSSI、连接状态"
+        value={searchText}
+        onChange={(event) => setSearchText(event.target.value)}
+      />
       {devices.length === 0 ? (
         <Empty description="点击扫描发现附近 BLE 设备" />
+      ) : filteredDevices.length === 0 ? (
+        <Empty description="没有匹配的 BLE 设备" />
       ) : (
         <List
-          dataSource={devices}
+          dataSource={filteredDevices}
           renderItem={(device) => (
             <List.Item
               className={device.id === selectedDeviceId ? 'device-item selected' : 'device-item'}

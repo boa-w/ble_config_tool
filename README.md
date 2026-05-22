@@ -50,7 +50,7 @@ ble_config_tool/
 │  │  ├─ NotificationPanel.tsx
 │  │  └─ ProtocolWorkbench.tsx
 │  ├─ hooks/useBLE.ts
-│  ├─ profiles/d70tProV2.ts
+│  ├─ hooks/useProtocolProfiles.ts
 │  ├─ types/ble.ts
 │  ├─ types/profile.ts
 │  ├─ App.tsx
@@ -164,15 +164,9 @@ interface BLECharacteristic {
 
 协议调试台是独立页面，可从 Profile 配置动态构建设备协议、操作表单和调试场景。用户可通过页面右上角导入/导出 JSON 配置文件，导入时会校验 UUID、特征引用、操作引用、参数类型和场景步骤。
 
-协议 Profile 使用 JSON/TypeScript 对象描述设备匹配规则、GATT 服务/特征、操作命令和调试场景。当前内置 `src/profiles/d70tProV2.ts`，从 D70T MCU 工程抽取：
+协议 Profile 使用 JSON 对象描述设备匹配规则、GATT 服务/特征、操作命令和调试场景。项目不再内置具体设备配置，启动后需要先在“协议调试台”导入 Profile JSON。
 
-- 服务 UUID：`0000fee7-0000-1000-8000-00805f9b34fb`
-- 写/通知特征：`0000fec1-0000-1000-8000-00805f9b34fb`
-- 读/通知特征：`0000fec2-0000-1000-8000-00805f9b34fb`
-- 应用层帧：源码中存在 `0xEA` 起始、`0xFE` 结束、CRC16-CCITT-FALSE 和 AES128 可选加密的统一协议封装
-- 示例操作：FEC1 原始写入、远程升级准备命令 `0x1901/0x01`、B2C CAN 帧透传、售后模式 `0x2002` 模板
-
-后续新增设备时，可从协议调试台导出当前 Profile，编辑 JSON 后重新导入；也可以复制 `d70tProV2.ts` 作为内置模板。
+完整配置文件编写指南见 `docs/profile-config-guide.md`。
 
 最小 Profile JSON 示例：
 
