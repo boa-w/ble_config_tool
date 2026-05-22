@@ -4,6 +4,7 @@ import { DeviceList } from './components/DeviceList';
 import { LogPanel } from './components/LogPanel';
 import { MenuBar } from './components/MenuBar';
 import { NotificationPanel } from './components/NotificationPanel';
+import { ProtocolWorkbench } from './components/ProtocolWorkbench';
 import { useBLE } from './hooks/useBLE';
 
 export default function App() {
@@ -32,14 +33,21 @@ export default function App() {
             onDisconnect={ble.disconnect}
           />
           <div className="right-column">
-            <DeviceDetail
-              device={ble.selectedDevice}
-              services={ble.selectedServices}
-              onRead={ble.readCharacteristic}
-              onWrite={ble.writeCharacteristic}
-              onSubscribe={ble.subscribe}
-              onUnsubscribe={ble.unsubscribe}
-            />
+            <div className="middle-grid">
+              <DeviceDetail
+                device={ble.selectedDevice}
+                services={ble.selectedServices}
+                onRead={ble.readCharacteristic}
+                onWrite={ble.writeCharacteristic}
+                onSubscribe={ble.subscribe}
+                onUnsubscribe={ble.unsubscribe}
+              />
+              <ProtocolWorkbench
+                device={ble.selectedDevice}
+                onWrite={ble.writeCharacteristic}
+                onSubscribe={ble.subscribe}
+              />
+            </div>
             <div className="bottom-grid">
               <NotificationPanel notifications={ble.notifications} />
               <LogPanel logs={ble.logs} />

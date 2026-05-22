@@ -12,6 +12,7 @@ BLE Config Tool 是一款基于 Tauri + React + TypeScript + Rust 的跨平台�
 - 订阅/取消订阅通知或 Indicate 特征
 - 实时展示通知数据的 Hex 与 ASCII 内容
 - 记录 BLE 操作日志并导出 TXT / JSON
+- 通过 Profile 配置抽象设备协议、操作命令和可复用调试场景
 
 ## 技术栈
 
@@ -46,9 +47,12 @@ ble_config_tool/
 │  │  ├─ DeviceList.tsx
 │  │  ├─ LogPanel.tsx
 │  │  ├─ MenuBar.tsx
-│  │  └─ NotificationPanel.tsx
+│  │  ├─ NotificationPanel.tsx
+│  │  └─ ProtocolWorkbench.tsx
 │  ├─ hooks/useBLE.ts
+│  ├─ profiles/d70tProV2.ts
 │  ├─ types/ble.ts
+│  ├─ types/profile.ts
 │  ├─ App.tsx
 │  ├─ main.tsx
 │  └─ styles.css
@@ -153,7 +157,20 @@ interface BLECharacteristic {
 5. 对支持 `read` 的特征执行读取。
 6. 对支持 `write` / `writeWithoutResponse` 的特征写入 Hex 或 ASCII 数据。
 7. 对支持 `notify` / `indicate` 的特征订阅实时数据。
-8. 在日志面板查看操作记录，按需导出 TXT / JSON。
+8. 在“协议调试台”中选择 Profile 操作、填写参数并调用，或一键执行调试场景。
+9. 在日志面板查看操作记录，按需导出 TXT / JSON。
+
+## 配置化协议 Profile
+
+协议 Profile 使用 TypeScript 对象描述设备匹配规则、GATT 服务/特征、操作命令和调试场景。当前内置 `src/profiles/d70tProV2.ts`，从 D70T MCU 工程抽取：
+
+- 服务 UUID：`0000fee7-0000-1000-8000-00805f9b34fb`
+- 写/通知特征：`0000fec1-0000-1000-8000-00805f9b34fb`
+- 读/通知特征：`0000fec2-0000-1000-8000-00805f9b34fb`
+- 应用层帧：源码中存在 `0xEA` 起始、`0xFE` 结束、CRC16-CCITT-FALSE 和 AES128 可选加密的统一协议封装
+- 示例操作：FEC1 原始写入、远程升级准备命令 `0x1901/0x01`、B2C CAN 帧透传、售后模式 `0x2002` 模板
+
+后续新增设备时，可复制 `d70tProV2.ts` 并替换 UUID、操作模板、参数定义和场景步骤。
 
 ## 版本管理
 

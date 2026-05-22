@@ -58,11 +58,27 @@ body {
   min-width: 0;
 }
 
+.middle-grid,
 .bottom-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 18px;
   min-height: 0;
+}
+
+.protocol-stack {
+  width: 100%;
+}
+
+.profile-service,
+.profile-characteristics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-width {
+  width: 100%;
 }
 
 .panel {
@@ -170,6 +186,7 @@ body {
 
 @media (max-width: 1120px) {
   .workspace,
+  .middle-grid,
   .bottom-grid,
   .right-column {
     grid-template-columns: 1fr;
